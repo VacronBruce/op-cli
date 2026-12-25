@@ -44,16 +44,17 @@ project came back empty (that has produced duplicates).
 ## Pre-phase: find or create the next sprint
 
 Sprint names follow a per-project convention; check `op sprint list -p <project>`
-rather than inventing one. Seen so far: `App_MM/DD/YYYY` in `app` (two weeks, start and
+rather than inventing one. Seen so far: `App_YYYY_MM/DD` in `app` (two weeks, start and
 end set) and `Web - MM/DD/YYYY` in `web` (start only). The date is the sprint's start.
+The form can change (`app` renamed all its sprints once), so copy the newest names in
+the list and let the START and END columns decide which sprint is which.
 
 1. `op sprint list -p <project>`.
-2. The current sprint is the open one that follows the dated pattern with
-   start ≤ today ≤ end; with no end dates (web), the latest start ≤ today. Skip
-   catch-all versions such as `App_2026_Done_Story/Tasks`, which is open and spans the
-   whole year. None found → stop: "No active sprint found. Cannot infer next sprint dates."
+2. The current sprint is the open one with start ≤ today ≤ end; with no end dates
+   (web), the dated sprint with the latest start ≤ today. Skip catch-all versions such as
+   `App_2026_Done_Story/Tasks`, which is open and spans most of the year. None found → stop: "No active sprint found. Cannot infer next sprint dates."
 3. Next start = current end + 1 day, or current start + 14 days when there is no end.
-   Next name = the same pattern with that start date (e.g. `App_11/17/2026`).
+   Next name = the same pattern with that start date (e.g. `App_2026_11/17`).
 4. Already in the list → use it and note "(already exists)". `app` sprints are created
    months ahead, so this is the usual case.
 5. Otherwise show the name and dates; after a yes (or with `--auto`):

@@ -59,11 +59,11 @@ if (Test-Path $RcPath) {
 url: $OpUrl
 api_key: YOUR_API_KEY_HERE
 # project: app
-# sprint: "App_05/19/2026"
+# sprint: "App_2026_05/19"   # optional, only for op create; goes stale each sprint
 "@ | Set-Content -Path $RcPath -Encoding UTF8
     } else {
         $DefaultProject = Read-Host "    Default project (leave empty to skip)"
-        $DefaultSprint  = Read-Host "    Default sprint  (leave empty to skip)"
+        $DefaultSprint  = Read-Host "    Default sprint for op create (optional, goes stale each sprint; leave empty to skip)"
         $lines = @("url: $OpUrl", "api_key: $ApiKey")
         if ($DefaultProject) { $lines += "project: $DefaultProject" }
         if ($DefaultSprint)  { $lines += "sprint: `"$DefaultSprint`"" }

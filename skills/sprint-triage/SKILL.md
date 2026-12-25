@@ -28,12 +28,13 @@ No mode given: "missing components" / "tag tickets" → `components`; "dispatch"
 
 ## Resolve the sprint
 
-`op board` with no `--sprint` picks the first open version whose dates cover today. In
-`app` that is the year-long `App_2026_Done_Story/Tasks`, not the current two-week
-sprint. So with no `--sprint`, run `op sprint list -p <project>` and take the sprint
-that follows the project's dated naming pattern (`App_MM/DD/YYYY`, `Web - MM/DD/YYYY`)
-with start ≤ today ≤ end (no end date, as in web → latest start ≤ today). Print
-`Sprint: <name>` and pass `--sprint="<name>"` to `op board` and `op my team`.
+With no `--sprint`, run `op sprint list -p <project>` and take the open sprint with
+start ≤ today ≤ end, the shortest range if several match (`app` also has year-long
+catch-alls such as `App_2026_Done_Story/Tasks`). No end date, as in web → latest
+start ≤ today among the dated sprints. Names look like `App_YYYY_MM/DD` and
+`Web - MM/DD/YYYY` today, but their form can change: the dates in the list decide, not
+the name. Print `Sprint: <name>` and pass `--sprint="<name>"` to `op board` and
+`op my team`.
 
 ---
 

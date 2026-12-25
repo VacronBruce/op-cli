@@ -50,8 +50,13 @@ The install script creates `~/.oprc` automatically. To edit manually:
 url: https://openpr.epochbase.com
 api_key: your-api-key-here
 project: app
-sprint: "App_06/02/2026"    # Update this each sprint
 ```
+
+A `sprint:` line (or `OP_SPRINT`) is optional and best left out. Only `op create` reads
+it, to file new tickets in that sprint; every other command finds the current sprint by
+date. A name that no longer resolves makes `op create` fail, so if you set one, update it
+each sprint. Sprint names can change form: copy them from `op sprint list`, where the
+dates say which sprint is current.
 
 ### Custom fields (optional)
 
@@ -115,7 +120,7 @@ flags update single keys in `~/.oprc` without touching the rest of the file:
 
 ```bash
 op setup                              # health check — run anytime
-op setup --sprint="App_06/15/2026"    # rotate the sprint each cycle
+op setup --sprint="App_2026_06/15"    # optional default sprint for op create
 op setup --project=app                # change default project
 op setup --api-key=<key>              # store a new API key
 ```
@@ -129,7 +134,7 @@ op board                           # Current sprint board (kanban view)
 op board --status=blocked          # Board filtered by status
 op board --component=android       # Board filtered by component
 op my                              # All my open items (any sprint, current project)
-op my --sprint="App_05/19/2026"    # Scope to one sprint
+op my --sprint="App_2026_05/19"    # Scope to one sprint
 op my --author --since=2w          # Items I created in last 2 weeks
 op my --component=android          # My Android items only
 op my --by-sprint                  # My items grouped by sprint
@@ -164,7 +169,7 @@ op start 12345 --require-ready     # Refuse (no writes) if the readiness report 
 ```bash
 op create task "Fix login page" --assignee="Ken Peng" --priority=P1
 op create bug "Crash on save" --priority=SEV1 --attach=screenshot.png   # -> Bug Backlog board
-op create feature "Dark mode" --points=3 --estimate="2d" --sprint="App_06/02/2026" \
+op create feature "Dark mode" --points=3 --estimate="2d" --sprint="App_2026_06/02" \
   --component=android --product=entd --tech-area=app --label=team#appandroid
 op update 12345 --status=in-progress
 op update 12345 --assignee="Bruce Chen" --points=3
@@ -224,7 +229,7 @@ op sprint list                     # List all sprints in the project
 op sprint create "Sprint 2026-07-07" --start=2026-07-07  # Create sprint (--end defaults to start+13d)
 op sprint create "Sprint 2026-07-07" --start=2026-07-07 --end=2026-07-20  # explicit end
 op sprint add 101 102 103          # Move items to current sprint
-op sprint add 101 --sprint="App_06/02/2026"  # Move to specific sprint
+op sprint add 101 --sprint="App_2026_06/02"  # Move to specific sprint
 op sprint progress                 # Sprint progress summary (compact)
 op sprint progress -v              # Full sprint report for stakeholders
 op sprint close                    # Sprint close summary
@@ -448,13 +453,13 @@ Collects repro/expected/actual/acceptance criteria + the right component/product
 /op:sprint-prepare --project app --figma https://figma.com/... --auto
 ```
 
-Finds or creates the next sprint under the project's naming convention (`App_MM/DD/YYYY`, `Web - MM/DD/YYYY`), auto-moves P0/P1 and Sev1/Sev2 backlog items, drafts tickets from IDs / PRD / Figma, and produces a summary. Pauses between phases (`--auto` skips the pauses); new tickets always need your approval of the intent and of the exact content.
+Finds or creates the next sprint under the project's naming convention (`App_YYYY_MM/DD`, `Web - MM/DD/YYYY`), auto-moves P0/P1 and Sev1/Sev2 backlog items, drafts tickets from IDs / PRD / Figma, and produces a summary. Pauses between phases (`--auto` skips the pauses); new tickets always need your approval of the intent and of the exact content.
 
 **`/op:sprint-triage`** — Tag or dispatch a sprint's tickets:
 
 ```
 /op:sprint-triage components --dry-run
-/op:sprint-triage components --sprint "App_06/02/2026" --auto
+/op:sprint-triage components --sprint "App_2026_06/02" --auto
 /op:sprint-triage assignees --component android
 ```
 
@@ -464,7 +469,7 @@ Finds or creates the next sprint under the project's naming convention (`App_MM/
 
 ```
 /op:sprint-close
-/op:sprint-close --sprint "App_10/20/2026"
+/op:sprint-close --sprint "App_2026_10/20"
 /op:sprint-close --release "[iOS][ETV] 1.2.0" --auto
 ```
 
@@ -517,5 +522,5 @@ op sent the read again after 2 s and 5 s and never got an answer. Check the
 VPN or network; writes are never retried, so check whether an update went through
 before sending it again.
 
-**"Version filter has invalid values"**
-The default sprint in `~/.oprc` may be stale. Update the `sprint:` field or use `--sprint` flag. Run `op sprint list` to see available sprints.
+**"resolving sprint: sprint "…" not found"**
+The name doesn't exist, often because sprints were renamed. If you didn't pass `--sprint`, it comes from `sprint:` in `~/.oprc` or from `OP_SPRINT`: remove both (they are optional) or set a name from `op sprint list`.

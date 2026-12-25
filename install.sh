@@ -139,11 +139,11 @@ else
 url: ${OP_URL}
 api_key: YOUR_API_KEY_HERE
 # project: app
-# sprint: "App_05/19/2026"
+# sprint: "App_2026_05/19"   # optional, only for op create; goes stale each sprint
 EOF
   else
     read -p "    Default project (leave empty to skip): " DEFAULT_PROJECT < /dev/tty
-    read -p "    Default sprint  (leave empty to skip): " DEFAULT_SPRINT < /dev/tty
+    read -p "    Default sprint for op create (optional, goes stale each sprint; leave empty to skip): " DEFAULT_SPRINT < /dev/tty
 
     cat > "$HOME/.oprc" <<EOF
 url: ${OP_URL}

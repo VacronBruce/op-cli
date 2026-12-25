@@ -23,7 +23,7 @@ rest of the file are preserved), then the checks run against the new values.
 
 Examples:
   op setup                               Show setup status
-  op setup --sprint="App_06/15/2026"     Point config at the new sprint
+  op setup --sprint="App_2026_06/15"     Set a default sprint for op create (optional)
   op setup --project=app                 Set the default project
   op setup --api-key=<key>               Store a (new) API key`,
 	Args:        cobra.NoArgs,
@@ -139,12 +139,14 @@ func runSetup(cmd *cobra.Command, args []string) error {
 			} else {
 				check(true, "project: "+project, "")
 
-				// Sprint (optional but every sprint-scoped command depends on it)
+				// Sprint (optional: only op create reads it; the sprint commands
+				// find the current one by date). A stale name breaks op create.
 				sprint := viper.GetString("sprint")
 				if sprint == "" {
-					check(false, "sprint: not set", `op setup --sprint="<name>"  (see: op sprint list)`)
+					check(true, "sprint: not set (optional; op create then sets no sprint)", "")
 				} else if _, err := client.ResolveVersion(project, sprint); err != nil {
-					check(false, fmt.Sprintf("sprint: %q does not resolve in %q", sprint, project), "op sprint list")
+					check(false, fmt.Sprintf("sprint: %q does not resolve in %q", sprint, project),
+						`remove the sprint line from ~/.oprc and unset OP_SPRINT, or: op setup --sprint="<name>"  (see: op sprint list)`)
 				} else {
 					check(true, fmt.Sprintf("sprint: %q", sprint), "")
 				}

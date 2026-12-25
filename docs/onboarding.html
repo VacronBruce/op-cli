@@ -663,13 +663,13 @@ claude</code></pre>
       <p>The repo is public, so this needs no GitHub login. The installer will:</p>
       <ul class="clean">
         <li>Detect your platform and download the right <code class="inl">op</code> binary.</li>
-        <li>Prompt for your API key and write <code class="inl">~/.oprc</code> (optionally a default project + sprint).</li>
+        <li>Prompt for your API key and write <code class="inl">~/.oprc</code> (optionally a default project).</li>
         <li>Add <code class="inl">op</code> to your PATH and enable shell completion.</li>
         <li>Install the <code class="inl">op</code> Claude Code plugin if <code class="inl">claude</code> is present.</li>
       </ul>
 
       <div class="note win-only"><strong>Windows note:</strong> no Git Bash or WSL required — the PowerShell line above handles everything. Git Bash / WSL users can run the macOS <code class="inl">curl</code> line instead.</div>
-      <div class="note"><strong>Rotate the sprint each cycle:</strong> <code class="inl">op setup --sprint="App_06/15/2026"</code>. Re-run the installer one-liner anytime to refresh both the binary and the plugin.</div>
+      <div class="note"><strong>No sprint to set:</strong> op finds the current sprint by date, so you can leave the default sprint empty. Re-run the installer one-liner anytime to refresh both the binary and the plugin.</div>
     </div>
   </section>
 
@@ -725,7 +725,7 @@ claude</code></pre>
 <span class="pr">&gt;</span> /op:openproject add tickets 101 102 103 to the current sprint</code></pre>
       </div>
 
-      <div class="note"><strong>New sprint each cycle?</strong> Point op-cli at it once: <code class="inl">op setup --sprint="App_06/15/2026"</code>. Everything above then scopes to that sprint automatically.</div>
+      <div class="note"><strong>New sprint each cycle?</strong> Nothing to change: the commands above find the current sprint by date. To look at another one, pass its name from <code class="inl">op sprint list</code>, for example <code class="inl">op board --sprint="App_2026_06/15"</code>.</div>
     </div>
   </section>
 

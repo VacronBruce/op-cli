@@ -28,8 +28,10 @@ The installer creates it; the essentials:
 url: https://openpr.epochbase.com
 api_key: your-api-key-here     # OpenProject → My Account → Access Tokens
 project: app                   # your default project identifier
-sprint: "App_06/02/2026"       # default sprint for `op create` (optional)
 ```
+
+A `sprint:` line is optional and best left out: only `op create` reads it, and an old
+name makes `op create` fail. Every other command finds the current sprint by date.
 
 Verify:
 
