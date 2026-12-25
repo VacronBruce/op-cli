@@ -425,7 +425,7 @@ func TestMy_WarnsWhenResultsTruncated(t *testing.T) {
 			}
 		})
 	})
-	if !strings.Contains(errOut, "143 items matched; only the first 2 are shown") {
+	if !strings.Contains(errOut, "143 items matched; only the first 2 were read") {
 		t.Errorf("expected truncation warning on stderr, got: %q", errOut)
 	}
 }

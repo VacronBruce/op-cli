@@ -71,10 +71,6 @@ Examples:
 	ValidArgsFunction: completeRelease(),
 }
 
-// releaseShowPageSize is the most tickets one release listing fetches; a
-// larger release prints a warning instead of being silently cut short.
-const releaseShowPageSize = 500
-
 func init() {
 	rootCmd.AddCommand(releaseCmd)
 	releaseCmd.AddCommand(releaseListCmd)
@@ -111,7 +107,7 @@ func runReleaseShow(cmd *cobra.Command, args []string) error {
 		// Any status: the shipped (Done) tickets are the point of a release.
 		{"status": api.FilterSpec{Operator: "*", Values: []string{}}},
 	}
-	result, err := client.ListWorkPackages(project, filters, "", releaseShowPageSize)
+	result, err := client.ListWorkPackages(project, filters, "", maxListItems)
 	if err != nil {
 		return fmt.Errorf("listing tickets in release %q: %w", release.Name, err)
 	}

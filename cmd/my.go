@@ -25,7 +25,7 @@ project + sprint where most of your recent open work lives, and points you at
 
 Examples:
   op my                              (all my open work, any sprint)
-  op my --sprint="App_05/19/2026"    (scope to one sprint)
+  op my --sprint="App_2026_05/19"    (scope to one sprint)
   op my --by-sprint                  (all my open work, grouped by sprint)
   op my --all                        (include closed items)
   op my --author                     (created by me)
@@ -148,9 +148,9 @@ func runMy(cmd *cobra.Command, args []string) error {
 		sortBy = `[["createdAt","desc"]]`
 	}
 
-	result, err := client.ListWorkPackages(project, filters, sortBy, 100)
+	result, err := listFull(project, filters, sortBy)
 	if err != nil {
-		return fmt.Errorf("listing work packages: %w", err)
+		return err
 	}
 
 	label := "My items"
@@ -158,7 +158,6 @@ func runMy(cmd *cobra.Command, args []string) error {
 		label = "Created by me"
 	}
 	fmt.Printf("%s (%d):\n", label, result.Total)
-	warnTruncated(result.Total, len(result.Embedded.Elements))
 
 	bySprint, _ := cmd.Flags().GetBool("by-sprint")
 	if bySprint {
@@ -206,9 +205,9 @@ func runMyTeam(cmd *cobra.Command, args []string) error {
 		api.NewFilter("status", "o", ""),
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
-		return fmt.Errorf("listing work packages: %w", err)
+		return err
 	}
 
 	display.GroupByAssignee(result.Embedded.Elements)

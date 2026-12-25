@@ -40,9 +40,9 @@ func runBlocked(cmd *cobra.Command, args []string) error {
 		api.NewFilter("status", "o", ""),
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
-		return fmt.Errorf("listing work packages: %w", err)
+		return err
 	}
 
 	// Filter for items whose status is "Blocked" (case-insensitive).

@@ -42,13 +42,12 @@ func runOverview(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("getting current user: %w", err)
 	}
 
-	// My open work across every project, freshest first — one global query.
+	// My open work across every project, freshest first.
 	filters := []api.Filter{
 		api.NewFilter("assignee", "=", fmt.Sprintf("%d", me.ID)),
 		api.NewFilter("status", "o", ""),
 	}
-	const pageSize = 200
-	result, err := client.ListAllWorkPackages(filters, `[["updatedAt","desc"]]`, pageSize)
+	result, err := client.ListAllWorkPackages(filters, `[["updatedAt","desc"]]`, maxListItems)
 	if err != nil {
 		return fmt.Errorf("listing work packages: %w", err)
 	}

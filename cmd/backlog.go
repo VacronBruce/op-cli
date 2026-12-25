@@ -71,10 +71,9 @@ func runBacklog(cmd *cobra.Command, args []string) error {
 
 	}
 
-	result, err := client.ListWorkPackages(project, filters,
-		`[["priority","asc"],["createdAt","desc"]]`, 100)
+	result, err := listFull(project, filters, `[["priority","asc"],["createdAt","desc"]]`)
 	if err != nil {
-		return fmt.Errorf("listing backlog: %w", err)
+		return err
 	}
 
 	items := result.Embedded.Elements
