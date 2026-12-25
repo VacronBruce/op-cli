@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/chenhuijun/op-cli/pkg/api"
@@ -121,15 +120,12 @@ func runCheckSprint(cmd *cobra.Command, runner *check.Runner, strict, comment bo
 		filters = append(filters, api.NewFilter(field, "=", value))
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
-		return fmt.Errorf("listing work packages: %w", err)
+		return err
 	}
 
 	wps := result.Embedded.Elements
-	if result.Total > len(wps) {
-		fmt.Fprintf(os.Stderr, "warning: sprint has %d items; only the first %d were checked\n", result.Total, len(wps))
-	}
 	reports, err := runner.RunBatch(wps)
 	if err != nil {
 		return err

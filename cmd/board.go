@@ -91,12 +91,10 @@ func runBoard(cmd *cobra.Command, args []string) error {
 		filters = append(filters, api.NewFilter(field, "=", value))
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
-		return fmt.Errorf("listing work packages: %w", err)
+		return err
 	}
-
-	warnTruncated(result.Total, len(result.Embedded.Elements))
 
 	if noSprint {
 		display.GroupBySprint(result.Embedded.Elements)

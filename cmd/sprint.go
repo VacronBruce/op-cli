@@ -170,7 +170,7 @@ func runSprintProgress(cmd *cobra.Command, args []string) error {
 		vf,
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
 		return err
 	}
@@ -293,7 +293,7 @@ func runSprintClose(cmd *cobra.Command, args []string) error {
 		vf,
 	}
 
-	result, err := client.ListWorkPackages(project, filters, "", 200)
+	result, err := listFull(project, filters, "")
 	if err != nil {
 		return err
 	}

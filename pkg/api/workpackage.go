@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strconv"
 )
 
 // WorkPackage represents an OpenProject work package.
@@ -172,43 +173,30 @@ type UpdateWPRequest struct {
 	Links          map[string]LinkValue `json:"_links,omitempty"`
 }
 
-// ListWorkPackages lists work packages with optional filters.
-func (c *Client) ListWorkPackages(project string, filters []Filter, sortBy string, pageSize int) (*WPCollection, error) {
-	path := fmt.Sprintf("/projects/%s/work_packages", project)
-	params := url.Values{}
+// listPageSize is the most work packages one request asks for.
+const listPageSize = 200
 
-	if len(filters) > 0 {
-		filterJSON, err := json.Marshal(filters)
-		if err != nil {
-			return nil, fmt.Errorf("marshaling filters: %w", err)
-		}
-		params.Set("filters", string(filterJSON))
+// ListWorkPackages lists up to limit (default 100) of a project's work
+// packages, reading as many pages as that takes. Total in the result is the
+// number that matched, so Total > len(Elements) means the limit cut the list.
+func (c *Client) ListWorkPackages(project string, filters []Filter, sortBy string, limit int) (*WPCollection, error) {
+	if limit <= 0 {
+		limit = 100
 	}
-
-	if sortBy != "" {
-		params.Set("sortBy", sortBy)
-	}
-
-	if pageSize > 0 {
-		params.Set("pageSize", fmt.Sprintf("%d", pageSize))
-	} else {
-		params.Set("pageSize", "100")
-	}
-
-	if len(params) > 0 {
-		path += "?" + params.Encode()
-	}
-
-	var result WPCollection
-	if err := c.Get(path, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
+	return c.listPages(fmt.Sprintf("/projects/%s/work_packages", project), filters, sortBy, limit)
 }
 
-// ListAllWorkPackages lists work packages across all projects via the global
-// endpoint (no project scope). Used by the cross-project overview.
-func (c *Client) ListAllWorkPackages(filters []Filter, sortBy string, pageSize int) (*WPCollection, error) {
+// ListAllWorkPackages lists up to limit (default 200) work packages across all
+// projects via the global endpoint (no project scope). Used by the
+// cross-project overview.
+func (c *Client) ListAllWorkPackages(filters []Filter, sortBy string, limit int) (*WPCollection, error) {
+	if limit <= 0 {
+		limit = 200
+	}
+	return c.listPages("/work_packages", filters, sortBy, limit)
+}
+
+func (c *Client) listPages(path string, filters []Filter, sortBy string, limit int) (*WPCollection, error) {
 	params := url.Values{}
 	if len(filters) > 0 {
 		filterJSON, err := json.Marshal(filters)
@@ -220,17 +208,41 @@ func (c *Client) ListAllWorkPackages(filters []Filter, sortBy string, pageSize i
 	if sortBy != "" {
 		params.Set("sortBy", sortBy)
 	}
-	if pageSize > 0 {
-		params.Set("pageSize", fmt.Sprintf("%d", pageSize))
-	} else {
-		params.Set("pageSize", "200")
-	}
+	params.Set("pageSize", strconv.Itoa(min(limit, listPageSize)))
 
-	var result WPCollection
-	if err := c.Get("/work_packages?"+params.Encode(), &result); err != nil {
-		return nil, err
+	var all WPCollection
+	seen := map[int]bool{}
+	received := 0
+	for page := 1; ; page++ {
+		// OpenProject's offset is a 1-based page number, not an item count.
+		if page > 1 {
+			params.Set("offset", strconv.Itoa(page))
+		}
+		var result WPCollection
+		if err := c.Get(path+"?"+params.Encode(), &result); err != nil {
+			return nil, err
+		}
+		all.Total = result.Total
+		for _, wp := range result.Embedded.Elements {
+			// A ticket added between two requests shifts the pages, which
+			// repeats one.
+			if !seen[wp.ID] {
+				seen[wp.ID] = true
+				all.Embedded.Elements = append(all.Embedded.Elements, wp)
+			}
+		}
+		// Count what arrived instead of assuming full pages: the server may
+		// cap the page size below the one asked for.
+		received += len(result.Embedded.Elements)
+		if len(result.Embedded.Elements) == 0 || received >= result.Total || received >= limit {
+			break
+		}
 	}
-	return &result, nil
+	if len(all.Embedded.Elements) > limit {
+		all.Embedded.Elements = all.Embedded.Elements[:limit]
+	}
+	all.Count = len(all.Embedded.Elements)
+	return &all, nil
 }
 
 // SearchByJiraID finds work packages whose JIRA ID custom field matches the
