@@ -145,6 +145,28 @@ func TestSetup_StaleSprintFlagged(t *testing.T) {
 	}
 }
 
+// Every sprint command finds the current sprint by date, so a config without a
+// sprint is complete. Flagging it pushes people to save a name that goes stale
+// and then makes op create fail.
+func TestSetup_SprintIsOptional(t *testing.T) {
+	dir := stubSetupEnv(t, "url: https://op.example.com\napi_key: k\n", map[string]string{
+		"url": "https://op.example.com", "api_key": "secret-key-12345", "project": "app",
+	})
+	if err := os.WriteFile(filepath.Join(dir, ".zshrc"), []byte("source <(op completion zsh)\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	SetClient(setupMock())
+
+	var err error
+	out := testutil.CaptureStdout(func() { err = runSetup(newSetupCmd(), nil) })
+	if err != nil {
+		t.Fatalf("a missing sprint must not be a setup issue: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "[ok] sprint: not set (optional") {
+		t.Errorf("expected the sprint line to say it is optional, got: %s", out)
+	}
+}
+
 // --- updateOprc ---
 
 // Setting a key must replace ONLY that line: comments, nested custom_fields

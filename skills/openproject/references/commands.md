@@ -10,7 +10,7 @@ op board --status=blocked             # Board filtered by status (matches "in-pr
 op board --component=android          # Board filtered by component (also --label=...)
 op board --no-sprint                  # Open items across all sprints, grouped by sprint
 op my                                 # All my open items, any sprint (current project; see note on no project)
-op my --sprint="App_05/19/2026"       # Scope to one sprint
+op my --sprint="App_2026_05/19"       # Scope to one sprint
 op my --author --since=2w             # Items I created recently (2w/30d/3m)
 op my --by-sprint                     # Group my items by sprint
 op my --component=android [--all]     # Filter by component (--all includes closed)
@@ -50,8 +50,8 @@ op start <id> --require-ready         # Refuse with no writes if any check FAILs
 
 ```text
 $ op show 86156 85722 --brief
-#86156 [Done] [Android][EET] Settings screen loses scroll position after rotation | Bruce Chen | App_11/17/2026 | [Android][EET] 3.3.3
-#85722 [In Progress] [Android][EET] Add share button to the article toolbar | Ada Wang | App_11/03/2026 | -
+#86156 [Done] [Android][EET] Settings screen loses scroll position after rotation | Bruce Chen | App_2026_11/17 | [Android][EET] 3.3.3
+#85722 [In Progress] [Android][EET] Add share button to the article toolbar | Ada Wang | App_2026_11/03 | -
 ```
 
 > `op search <word>` with a value that is not a key (no `-<digits>`) and no JIRA
@@ -222,7 +222,7 @@ op check <id> --strict                # Treat warnings as failures
 op check <id> --comment               # Post results to ticket
 op check --sprint                     # Check all sprint tickets
 op check --sprint --component=android # Filter + check
-op check --sprint --sprint-name="App_11/03/2026"  # A named sprint instead of the auto-detected one
+op check --sprint --sprint-name="App_2026_11/03"  # A named sprint instead of the auto-detected one
 ```
 
 `op check` is the **Definition-of-Ready gate**. It prints a deterministic
@@ -264,8 +264,10 @@ file, or bad JSON fails loudly rather than silently dropping a check.
 ## Setup & Config
 ```bash
 op setup                              # [ok]/[--] health check: config, key, connection, project, sprint, completion
-op setup --sprint="<name>"            # update one ~/.oprc key in place (also --project, --api-key, --url)
+op setup --project=<id>               # update one ~/.oprc key in place (also --sprint, --api-key, --url)
 ```
+`sprint:` is optional: only `op create` reads it, and a name that no longer resolves makes
+`op create` fail.
 Works without valid config — it's the tool for diagnosing config problems.
 
 ## Custom Fields
@@ -327,5 +329,11 @@ usage block. Other errors print just the message.
 - `-p, --project <id>` — Override default project
 - `--sprint <name>` is not global: `board`, `my`, `my team`, `sprint add`, `create` and
   `update` take it (`check --sprint` uses `--sprint-name`). `sprint progress`, `blocked`
-  and `sprint close` have no sprint flag and always use the first open version whose
-  dates cover today.
+  and `sprint close` have no sprint flag and always use the open version with the
+  shortest date range that covers today (none, as when sprints have no end date → the
+  first open version listed).
+
+## Long lists
+`board`, `my`, `my team`, `blocked`, `backlog`, `overview`, `check --sprint`,
+`sprint progress`, `sprint close` and `release show` read every page, up to 2,000
+tickets. Past that they print a warning with both numbers, and the counts are incomplete.

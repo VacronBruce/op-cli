@@ -25,10 +25,11 @@ each the release of its own platform and product, and move them to Done.
 `op sprint list -p <project>`.
 - `--sprint` given → find it by name (case-insensitive substring). Not found → stop:
   "Sprint '<name>' not found. Run `op sprint list` to see available sprints."
-- Otherwise the open sprint that follows the project's dated naming pattern
-  (`App_MM/DD/YYYY`, `Web - MM/DD/YYYY`) with start ≤ today ≤ end (no end date →
-  latest start ≤ today). Don't rely on the auto-detected sprint: in `app` it is the
-  year-long `App_2026_Done_Story/Tasks`. None → stop and ask for `--sprint`.
+- Otherwise the open sprint with start ≤ today ≤ end, the shortest range if several
+  match (`app` also has year-long catch-alls such as `App_2026_Done_Story/Tasks`). No end
+  date, as in web → latest start ≤ today among the dated sprints. Names look like
+  `App_YYYY_MM/DD` and `Web - MM/DD/YYYY` today, but their form can change: the dates in
+  the list decide, not the name. None → stop and ask for `--sprint`.
 
 Print: "Target sprint: `<name>`"
 

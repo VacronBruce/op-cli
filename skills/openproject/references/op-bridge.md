@@ -22,7 +22,7 @@ Replace `op` with `bash .op-bridge/op.sh` (path relative to the project root tha
 
 ```bash
 bash .op-bridge/op.sh show 81455
-bash .op-bridge/op.sh board -p app --sprint="App_06/02/2026"
+bash .op-bridge/op.sh board -p app --sprint="App_2026_06/02"
 bash .op-bridge/op.sh update 81455 --status=closed
 bash .op-bridge/op.sh create bug "[iOS][EET] Title" --priority=P1
 ```
@@ -65,5 +65,6 @@ without `--attach`, then `op.sh attach <new-id> <file>`.
 - **Stale results** — `run_cc.sh` clears old bridge files on startup. When running by
   hand, delete `request.txt`, `result.txt` and `status.txt` from the bridge folder first.
 - **Wrong sprint** — without `--sprint`, `op board` and `op sprint progress` use the
-  first open version whose dates cover today, falling back to the first open version.
-  Pass the sprint explicitly: `bash .op-bridge/op.sh board -p app --sprint="App_06/02/2026"`.
+  open version with the shortest date range that covers today, falling back to the first
+  open version listed.
+  Pass the sprint explicitly: `bash .op-bridge/op.sh board -p app --sprint="App_2026_06/02"`.

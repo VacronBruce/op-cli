@@ -34,10 +34,14 @@ notify no one new, so they don't need this.
 ## Sprint gotcha
 
 `op sprint progress`, `op blocked`, `op sprint close` and `op check --sprint` (without
-`--sprint-name`) use the first open version whose dates cover today. In `app` that is
-the year-long `App_2026_Done_Story/Tasks`, not the two-week `App_MM/DD/YYYY` sprint.
-Check the `Sprint:` line they print; when it's wrong, use `op board --sprint="<name>"`,
+`--sprint-name`) use the open version with the shortest date range that covers today. In
+`app` that is the current two-week sprint (`App_YYYY_MM/DD`). Where sprints have no end
+date (web) they fall back to the first open version listed, which can be the wrong one.
+Check the sprint name they print; when it's wrong, use `op board --sprint="<name>"`,
 `op my team --sprint="<name>"` or `op check --sprint --sprint-name="<name>"`.
+
+Sprint names can change form, and an old name then stops resolving. Take the name from
+`op sprint list`, where the dates say which sprint is current; don't build it from a date.
 
 ## Reference files
 
@@ -112,7 +116,7 @@ Consult these before constructing a command — don't guess flags or values:
 27. **"what components/products/labels are valid?"** → `op fields` (overview) or `op fields component` (values); statuses are built in: `op api statuses`. **"which projects exist?"** → `op projects`; a wrong `-p` identifier fails with `project "<id>" not found; did you mean …?`
 27a. **"download one attachment / a screenshot pasted in a comment"** → `op attach <id> --get=<attachment-id> -o <dir>` (IDs from `op show`, `op attach <id> --list`, or the `[image #ID: …]` markers in `op comment`); saves `<dir>/<attachment-id>-<file name>`
 28. **"remove an attachment"** → `op attach <id> --list` to find the attachment ID, then `op attach <id> --remove=<attachment-id>`
-29. **"op isn't working / check my config"** → `op setup` (health checklist with fixes); **"new sprint started"** → `op setup --sprint="<name>"`
+29. **"op isn't working / check my config"** → `op setup` (health checklist with fixes); **"new sprint started"** → nothing to do: the sprint commands find it by date (only a `sprint:` line kept in `~/.oprc` needs `op setup --sprint="<name>"`)
 
 For exact flags and field values on any of the above, read `references/commands.md`
 and `references/custom-fields.md` first.

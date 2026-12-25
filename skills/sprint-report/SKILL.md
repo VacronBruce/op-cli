@@ -25,15 +25,17 @@ Two outputs from the same data:
 ## Resolve the sprint first
 
 `op sprint progress`, `op blocked` and `op sprint close` take no `--sprint` flag: they
-use the first open version whose dates cover today. In `app` that is the year-long
-`App_2026_Done_Story/Tasks`, not the two-week `App_11/03/2026`, so their numbers can
-describe the wrong sprint. Resolve the sprint yourself and pass it explicitly:
+use the open version with the shortest date range that covers today. In `app` that is
+the current two-week sprint. Where sprints have no end date (web) they fall back to the
+first open version listed, which can be the wrong one. Resolve the sprint yourself and
+pass it explicitly:
 
 1. `--sprint` given → use it.
-2. Otherwise `op sprint list -p <project>` and take the sprint that follows the project's
-   dated naming pattern (`App_MM/DD/YYYY` in app, `Web - MM/DD/YYYY` in web) with
-   start ≤ today ≤ end. Where the project leaves the end date blank (web), take the
-   latest start ≤ today.
+2. Otherwise `op sprint list -p <project>` and take the open sprint with
+   start ≤ today ≤ end, the shortest range if several match. Where the project leaves the
+   end date blank (web), take the latest start ≤ today among the dated sprints. Names look
+   like `App_YYYY_MM/DD` in app and `Web - MM/DD/YYYY` in web today, but their form can
+   change: the dates in the list decide, not the name.
 3. Print `Sprint: <name>`.
 
 ## Gather, per project
